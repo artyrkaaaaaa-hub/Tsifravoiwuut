@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Цифровой Щит | Голос из портала</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-white: #ffffff;
+      --bg-soft: #faf7ff;
+      --accent-light: #c4b5fd;
+      --accent-main: #8b5cf6;
+      --accent-deep: #7c3aed;
+      --accent-dark: #6d28d9;
+      --text-dark: #2e1065;
+      --text-soft: #6b21a5;
+      --border-light: #e9d5ff;
+      --shadow-xs: 0 2px 8px rgba(139, 92, 246, 0.06);
+      --shadow-sm: 0 8px 30px rgba(139, 92, 246, 0.1);
+      --shadow-md: 0 20px 40px rgba(139, 92, 246, 0.15);
+      --gradient-bg: linear-gradient(135deg, #f3e8ff 0%, #ede9fe 50%, #fae8ff 100%);
+      --gradient-primary: linear-gradient(135deg, #8b5cf6, #a855f7);
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--gradient-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 40%, rgba(139, 92, 246, 0.1), transparent 60%);
+      pointer-events: none;
+      animation: violetAurora 15s infinite alternate;
+    }
+
+    @keyframes violetAurora {
+      0% { opacity: 0.3; transform: translate(0, 0) rotate(0deg); }
+      100% { opacity: 0.7; transform: translate(2%, 1%) rotate(1deg); }
+    }
+
+    .glass-violet {
+      max-width: 420px;
+      width: 100%;
+      height: 780px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(2px);
+      border-radius: 48px;
+      box-shadow: var(--shadow-md), 0 0 0 1px rgba(139, 92, 246, 0.2) inset;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .glass-violet::before {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      border-radius: 46px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(199, 170, 255, 0.2));
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .violet-header {
+      padding: 1.2rem 1.2rem 0.8rem;
+      background: linear-gradient(135deg, #ffffff, #faf5ff);
+      border-bottom: 2px solid rgba(139, 92, 246, 0.3);
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .logo-violet {
+      font-family: 'Space Grotesk', monospace;
+      font-weight: 800;
+      font-size: 1.25rem;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .badge-violet {
+      background: var(--gradient-primary);
+      padding: 0.2rem 0.7rem;
+      border-radius: 30px;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    .scroll-violet {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0.8rem 1.2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .scroll-violet::-webkit-scrollbar {
+      width: 3px;
+    }
+    .scroll-violet::-webkit-scrollbar-track {
+      background: #e9d5ff;
+      border-radius: 10px;
+    }
+    .scroll-violet::-webkit-scrollbar-thumb {
+      background: var(--accent-main);
+      border-radius: 10px;
+    }
+
+    .slide-violet {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      animation: violetFloat 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes violetFloat {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .image-violet {
+      width: 100%;
+      height: auto;
+      max-height: 560px;
+      object-fit: contain;
+      border-radius: 32px;
+      box-shadow: 0 20px 40px -12px rgba(139, 92, 246, 0.3), 0 0 0 2px rgba(139, 92, 246, 0.15) inset;
+      transition: all 0.4s;
+    }
+
+    .image-violet:hover {
+      transform: scale(1.01);
+      box-shadow: 0 25px 45px -12px rgba(139, 92, 246, 0.4);
+    }
+
+    .progress-violet {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 0.5rem 0 0.2rem;
+      padding: 0.3rem 0.8rem;
+      background: rgba(199, 170, 255, 0.3);
+      border-radius: 60px;
+      width: fit-content;
+      backdrop-filter: blur(8px);
+    }
+    .violet-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 3px;
+      background: #c4b5fd;
+      transition: all 0.3s;
+    }
+    .violet-dot.active {
+      width: 24px;
+      background: var(--gradient-primary);
+      box-shadow: 0 0 10px var(--accent-main);
+    }
+    .violet-text {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .btn-violet-next {
+      background: var(--gradient-primary);
+      border: none;
+      padding: 0.9rem 1rem;
+      border-radius: 60px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.25s;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 0.1rem;
+      margin-bottom: 0;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-violet-next::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-violet-next:hover::before {
+      left: 100%;
+    }
+
+    .btn-violet-next:active {
+      transform: scale(0.97);
+    }
+
+    .btn-violet {
+      background: var(--gradient-primary);
+      border: none;
+      padding: 0.85rem 1rem;
+      border-radius: 60px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      width: 100%;
+      transition: all 0.2s;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+    .btn-violet:active {
+      transform: scale(0.98);
+    }
+
+    .card-violet {
+      background: white;
+      border-radius: 28px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-xs);
+      border: 1px solid rgba(139, 92, 246, 0.15);
+    }
+
+    .chapter-violet {
+      background: white;
+      border-radius: 24px;
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+      border: 1px solid rgba(139, 92, 246, 0.15);
+      transition: all 0.25s;
+    }
+    .chapter-violet:hover {
+      border-color: var(--accent-main);
+      transform: translateX(6px);
+      box-shadow: 0 10px 25px -12px rgba(139, 92, 246, 0.2);
+    }
+
+    .option-violet {
+      background: white;
+      border-radius: 20px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      cursor: pointer;
+      border: 1px solid rgba(139, 92, 246, 0.15);
+      transition: all 0.2s;
+    }
+    .option-violet:hover {
+      border-color: var(--accent-main);
+      transform: translateX(5px);
+      background: #faf5ff;
+    }
+    .option-violet.selected {
+      background: linear-gradient(135deg, #f3e8ff, #faf5ff);
+      border-color: var(--accent-main);
+      border-width: 1.5px;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    }
+
+    .option-letter-violet {
+      width: 34px;
+      height: 34px;
+      background: var(--gradient-primary);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: white;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+    }
+
+    .progress-bar-violet {
+      background: #e9d5ff;
+      border-radius: 20px;
+      height: 6px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+    .progress-fill-violet {
+      height: 100%;
+      width: 0%;
+      background: var(--gradient-primary);
+      border-radius: 20px;
+      transition: width 0.5s;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-family: 'Space Grotesk', monospace;
+      font-weight: 700;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+    h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .text-center { text-align: center; }
+    .mt-2 { margin-top: 0.6rem; }
+    .emoji-big { font-size: 2.5rem; }
+    .btn-group { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.6rem; }
+  </style>
+</head>
+<body>
+  <div id="app" class="glass-violet"></div>
+
+  <script>
+    (function() {
+      // ========== КАРТИНКИ ДЛЯ 2-й ГЛАВЫ "Голос из портала" ==========
+      const CHAPTER2_IMAGES = [
+        "https://i.postimg.cc/htvpjYRM/w-N6chkj24dyf-PKAu-PY71J8Kain-FUmk-Ljvz-GOkbu0o-Dd-Je-Zt7-2BPx0N12i-XFjo-Hut-FI90tzws9M0NEXJ4lj-Mm-B.jpg",
+        "https://i.postimg.cc/dDPw1CLn/b-NTit-Nhg-VGnl6fk-Kkwv-CF1vhrx-WS7i-g-Gej-L5QMqlkryv-Kk-A7S637OR-ry-Hdtu-6Wyr-VS0J1Hm-X7bhb-Wlk-RYY.jpg",
+        "https://i.postimg.cc/Njt2C9pT/vx-Hsz-E0W1P0Qd-Yw-Nh-HD9y-UDsy-5QEST-fj-Oy-SKu7D1j-B87t-Mpdkib91Ug-Zf-Yx-Ly-2P-giyb-OCQz-Onr-TZgv-J.jpg",
+        "https://i.postimg.cc/g2GrH925/po1Gq-Fvp-Jsh-TT8Lq-Zk-Np-Jm-Gwb9HSYGd-Rn7u-U1Fa-Hfe5Ei-Vr-Oh-No-Vijwjy-Jets-Agmv-Kr-Yfy-Dehp-K872Cw.jpg"
+      ];
+
+      // ========== КАРТИНКИ ДЛЯ 5-й ГЛАВЫ ==========
+      const CHAPTER5_IMAGES = [
+        "https://i.postimg.cc/Vk0GLMm9/3CJMc8Wzc-L-b-XRPom-Rb8-Zs1p-Sd-QKa-Qw-pw40Ie-Ajhavb-CBz-TJu-TAAqb6x8zpx6kk54m-PONa6sp-O9P6ju-PKGo-L.jpg",
+        "https://i.postimg.cc/pV8KTZF6/09j-Gd-h-Jph8-Q9Yk-LLCXGuq-PMVJ-ZIfekz-EQbi-Poohl-Xxq-G9c7f-UWibg-NY6Yw12p-GOrh-Ss-H9m-w-RE-ps-Ihud.jpg",
+        "https://i.postimg.cc/1XHtFfSd/P5Ch-F9x-KAKp88e2d4Ln34j9s1nz-Wmhfh-VV1Sa-Z9y2Erz-Is-SVFe-Om2Cm3-xgd-Qx5i6JJVcl-Law-IOMz-OFQV1KXx0l.jpg",
+        "https://i.postimg.cc/hjRP39tW/k6rfii-IRx3SVYg-74q9sd-Qafrmj-SJwwoo-Alf3g-WJt-Bau-qe-P5W-w-Azj-EPYQ-RGzq-VG5Mn-Vys-z9v42JUO0Kliv.jpg"
+      ];
+
+      const chapters = [
+        {
+          id: 1, emoji: "📦", title: "Золотая доставка",
+          storyIntro: "Анатолий заказал новый смартфон на маркетплейсе. Он постоянно проверяет статус заказа, и вдруг...",
+          phoneIncoming: { header: "ВХОДИЛИ", caller: "СЛУЖБА ДОСТАВКИ", nextText: "ДАЛЕЕ →" },
+          phoneDialog: { header: "входящий", caller: "СЛУЖБА ДОСТАВКИ", scammerMsg: "— Добрый день! Курьерская служба «Маркетплейс». Ваш заказ NM4567839 уже у курьера! Готовы принять сегодня?", victimMsg: "Да, всё верно! Отлично! А когда примерно ждать?", nextText: "ДАЛЕЕ →" },
+          question: "Что делать, если курьер просит перейти по ссылке для оплаты?",
+          options: [
+            { id: "A", text: "Перейти по ссылке и ввести данные карты" },
+            { id: "B", text: "Положить трубку и проверить статус заказа в официальном приложении" },
+            { id: "C", text: "Попросить прислать ссылку в СМС, чтобы оплатить позже" },
+            { id: "D", text: "Отказаться от заказа" }
+          ],
+          correct: "B",
+          explanation: "Настоящие службы доставки никогда не просят оплату через сторонние ссылки! Всегда проверяйте информацию в официальном приложении."
+        },
+        {
+          id: 2,
+          emoji: "🎧",
+          title: "Голос из портала",
+          storyIntro: "",
+          slides: CHAPTER2_IMAGES,
+          question: "Что делать, если просят назвать код?",
+          options: [
+            { id: "A", text: "Продиктовать код, чтобы быстрее закончить" },
+            { id: "B", text: "Попросить перезвонить через час" },
+            { id: "C", text: "Положить трубку и проверить все данные на портале" },
+            { id: "D", text: "Потребовать у звонящего назвать номер приказа, на основании которого звонят" }
+          ],
+          correct: "C",
+          explanation: "Правильный ответ — положить трубку и самостоятельно проверить информацию на официальном портале. Никогда не сообщайте коды и пароли по телефону!"
+        },
+        {
+          id: 3, emoji: "👮", title: "Капитан полиции",
+          storyIntro: "Обычный вечер. Анатолий смотрит сериал, когда раздаётся звонок...",
+          phoneDialogNoImg: { caller: "МВД РОССИИ", scammerMsg: "Капитан Сидоров, отдел по борьбе с мошенничеством. Переведите деньги на безопасный счёт.", victimMsg: "Ой, капитан, а что мне делать?" },
+          question: "Что делать, если 'полицейский' просит перевести деньги на 'безопасный счёт'?",
+          options: [
+            { id: "A", text: "Выполнить инструкции, ведь это полиция" },
+            { id: "B", text: "Прекратить разговор — полиция так не работает" },
+            { id: "C", text: "Попросить прислать документы на почту" },
+            { id: "D", text: "Перевести часть денег для проверки" }
+          ],
+          correct: "B",
+          explanation: "Полиция НИКОГДА не просит переводить деньги на 'безопасные счета'!"
+        },
+        {
+          id: 4, emoji: "💼", title: "Выгодная работа",
+          storyIntro: "Анатолий ищет подработку. Приходит сообщение от 'крупной компании'...",
+          phoneDialogNoImg: { caller: "HR МЕНЕДЖЕР", scammerMsg: "Вы прошли отбор! Для оформления оплатите взнос 3000₽.", victimMsg: "Вау, это супер! А куда переводить деньги?" },
+          question: "Вам предлагают работу, но просят оплатить 'взнос'. Ваши действия?",
+          options: [
+            { id: "A", text: "Оплатить взнос — это инвестиция в карьеру" },
+            { id: "B", text: "Отказаться — честные работодатели не берут деньги" },
+            { id: "C", text: "Отправить паспорт, но не платить" },
+            { id: "D", text: "Попросить скидку на взнос" }
+          ],
+          correct: "B",
+          explanation: "Настоящие работодатели никогда не просят деньги за трудоустройство!"
+        },
+        {
+          id: 5,
+          emoji: "💰",
+          title: "Золотая лихорадка",
+          storyIntro: "",
+          slides: CHAPTER5_IMAGES,
+          question: "Что делать, если предлагают быстро разбогатеть?",
+          options: [
+            { id: "A", text: "Вложить небольшую пробную сумму для проверки" },
+            { id: "B", text: "Инвестировать крупную сумму, пока акция не закончилась" },
+            { id: "C", text: "Проверить компанию в официальном реестре Банка России" },
+            { id: "D", text: "Написать консультанту в чат, чтобы узнать подробности" }
+          ],
+          correct: "C",
+          explanation: "Правильный ответ — проверить компанию в официальном реестре Банка России. Никогда не вкладывайте деньги в сомнительные проекты, обещающие сверхдоходы!"
+        }
+      ];
+
+      // Перемешиваем варианты для глав 1,3,4 (для 2 и 5 не перемешиваем)
+      for (let i = 0; i < chapters.length; i++) {
+        if (i === 1 || i === 4) continue; // пропускаем 2-ю и 5-ю главы
+        const ch = chapters[i];
+        const opts = [...ch.options];
+        for (let j = opts.length - 1; j > 0; j--) {
+          const k = Math.floor(Math.random() * (j + 1));
+          [opts[j], opts[k]] = [opts[k], opts[j]];
+        }
+        const newCorrectId = opts.find(opt => opt.text === ch.options.find(o => o.id === ch.correct).text).id;
+        ch.options = opts;
+        ch.correct = newCorrectId;
+      }
+      // Фиксируем правильные ответы для 2-й и 5-й глав
+      chapters[1].correct = "C";
+      chapters[4].correct = "C";
+
+      let currentScreen = 'welcome';
+      let activeChapter = null;
+      let gameStep = 'story';
+      let selectedAnswer = null;
+      let completedChapters = [];
+      let slideIndex = 0;
+
+      function saveComplete(id) { if (!completedChapters.includes(id)) completedChapters.push(id); }
+      function burstConfetti() {
+        for (let i = 0; i < 70; i++) {
+          const el = document.createElement('div');
+          el.style.position = 'fixed';
+          el.style.width = '8px';
+          el.style.height = '12px';
+          el.style.background = `hsl(${Math.random() * 60 + 260}, 80%, 65%)`;
+          el.style.left = Math.random() * 100 + '%';
+          el.style.top = '-20px';
+          el.style.borderRadius = '2px';
+          el.style.pointerEvents = 'none';
+          el.style.zIndex = '9999';
+          document.body.appendChild(el);
+          const dur = Math.random() * 2 + 2;
+          el.animate([{ transform: 'translate(0,0) rotate(0deg)', opacity: 1 }, { transform: `translate(${Math.random() * 300 - 150}px, 800px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: dur * 1000 });
+          setTimeout(() => el.remove(), dur * 1000);
+        }
+      }
+
+      function render() {
+        const root = document.getElementById('app');
+        if (!root) return;
+
+        if (currentScreen === 'welcome') {
+          root.innerHTML = `
+            <div class="violet-header"><div class="header-flex"><span class="logo-violet">🛡️ DIGITAL SHIELD</span><span class="badge-violet">PROTECT</span></div></div>
+            <div class="scroll-violet text-center"><div class="emoji-big" style="margin-top: 2rem;">✨</div><h1>Цифровой Щит</h1><div class="card-violet" style="margin: 1.5rem 0;"><p style="color: var(--text-soft);">Проверь свою бдительность и научись распознавать мошенников</p></div><p style="font-size:0.75rem; color: var(--accent-main); font-weight:500;">Анатолий рассчитывает на тебя</p></div>
+            <div style="padding: 0 1.2rem 1.2rem;"><button class="btn-violet" id="startBtn">🚀 Начать защиту</button></div>
+          `;
+          document.getElementById('startBtn')?.addEventListener('click', () => { currentScreen = 'chapters'; render(); });
+          return;
+        }
+
+        if (currentScreen === 'chapters') {
+          const progress = (completedChapters.length / chapters.length) * 100;
+          root.innerHTML = `
+            <div class="violet-header"><div class="header-flex"><span class="logo-violet">📚 СЦЕНАРИИ</span><span class="badge-violet">${completedChapters.length}/${chapters.length}</span></div></div>
+            <div class="scroll-violet"><div class="progress-bar-violet"><div class="progress-fill-violet" style="width:${progress}%;"></div></div>
+            ${chapters.map(ch => `<div class="chapter-violet" data-id="${ch.id}"><div style="font-size:1.8rem;">${ch.emoji}</div><div style="flex:1;"><div class="flex-between"><span style="font-weight:600; font-size:0.75rem;">Глава ${ch.id}</span>${completedChapters.includes(ch.id) ? '<span style="color:#7c3aed; font-size:0.65rem;">✓ ЗАЩИЩЕНО</span>' : ''}</div><h3 style="font-size:0.95rem;">${ch.title}</h3><button class="btn-violet" style="padding:0.25rem 0.7rem; width:auto; margin-top:0.3rem; font-size:0.7rem;" data-start="${ch.id}">Открыть</button></div></div>`).join('')}
+            ${completedChapters.length === chapters.length ? `<div class="card-violet text-center"><span style="font-size:2rem;">🏆</span><p style="font-weight:600;">Ты настоящий защитник!</p></div>` : ''}</div>
+          `;
+          document.querySelectorAll('[data-start]').forEach(btn => { btn.addEventListener('click', (e) => { e.stopPropagation(); const id = parseInt(btn.dataset.start); activeChapter = chapters.find(c => c.id === id); gameStep = 'story'; selectedAnswer = null; slideIndex = 0; currentScreen = 'game'; render(); }); });
+          document.querySelectorAll('.chapter-violet').forEach(card => { card.addEventListener('click', (e) => { if (e.target.tagName === 'BUTTON') return; const id = parseInt(card.dataset.id); activeChapter = chapters.find(c => c.id === id); gameStep = 'story'; selectedAnswer = null; slideIndex = 0; currentScreen = 'game'; render(); }); });
+          return;
+        }
+
+        if (currentScreen === 'game' && activeChapter) {
+          const ch = activeChapter;
+
+          if (gameStep === 'story') {
+            // Для глав с картинками (2 и 5)
+            if ((ch.id === 2 || ch.id === 5) && ch.slides && ch.slides.length > 0) {
+              if (slideIndex < ch.slides.length) {
+                const total = ch.slides.length, current = slideIndex + 1;
+                root.innerHTML = `
+                  <div class="violet-header"><div class="header-flex"><span class="logo-violet">${ch.id === 2 ? '🎧' : '💰'} ${ch.title}</span><span class="badge-violet">${current}/${total}</span></div></div>
+                  <div class="scroll-violet" style="display: flex; flex-direction: column; justify-content: center;"><div class="slide-violet"><img class="image-violet" src="${ch.slides[slideIndex]}" onerror="this.src='https://via.placeholder.com/400x600?text=Ошибка+загрузки'"><div class="progress-violet">${Array(total).fill(0).map((_, idx) => `<div class="violet-dot ${idx === slideIndex ? 'active' : ''}"></div>`).join('')}<span class="violet-text">${current}/${total}</span></div></div></div>
+                  <div style="padding: 0 1.2rem 1rem;"><button class="btn-violet-next" id="nextSlideBtn"><span>ДАЛЕЕ</span><span>→</span></button></div>
+                `;
+                document.getElementById('nextSlideBtn')?.addEventListener('click', () => { slideIndex++; render(); });
+                return;
+              } else { gameStep = 'question'; render(); return; }
+            } 
+            // Глава 1
+            else if (ch.id === 1) {
+              root.innerHTML = `<div class="violet-header"><div class="header-flex"><span class="logo-violet">${ch.emoji} ${ch.title}</span><span class="badge-violet">Глава ${ch.id}</span></div></div><div class="scroll-violet"><div class="card-violet"><p>${ch.storyIntro}</p></div><div class="phone-violet" style="background: linear-gradient(145deg, #2e1065, #4c1d95); border-radius: 32px; padding: 1.2rem; margin: 0.8rem 0; color: white;"><div style="text-align:center; font-size:0.7rem; color:#c084fc;">ВХОДИЛИ</div><div style="text-align:center; font-size:1rem;">СЛУЖБА ДОСТАВКИ</div><div style="text-align:right; font-size:0.7rem;">ДАЛЕЕ →</div></div></div><div style="padding: 0 1.2rem 1rem;"><button class="btn-violet" id="nextStoryBtn">Далее →</button></div>`;
+              document.getElementById('nextStoryBtn')?.addEventListener('click', () => { gameStep = 'call'; render(); });
+              return;
+            }
+            // Главы 3 и 4
+            else {
+              root.innerHTML = `<div class="violet-header"><div class="header-flex"><span class="logo-violet">${ch.emoji} ${ch.title}</span><span class="badge-violet">Глава ${ch.id}</span></div></div><div class="scroll-violet"><div class="card-violet"><p>${ch.storyIntro}</p></div><div class="card-violet text-center">⌛ приготовься к звонку...</div></div><div style="padding: 0 1.2rem 1rem;"><button class="btn-violet" id="nextStoryBtn">Далее →</button></div>`;
+              document.getElementById('nextStoryBtn')?.addEventListener('click', () => { gameStep = 'call'; render(); });
+              return;
+            }
+          }
+
+          if (gameStep === 'call' && ch.id !== 2 && ch.id !== 5) {
+            if (ch.id === 1) {
+              root.innerHTML = `<div class="violet-header"><div class="header-flex"><span class="logo-violet">📞 Входящий вызов</span><span class="badge-violet">${ch.id}/5</span></div></div><div class="scroll-violet"><div class="phone-violet" style="background: linear-gradient(145deg, #2e1065, #4c1d95); border-radius: 32px; padding: 1.2rem; margin: 0.8rem 0; color: white;"><div style="text-align:center;">входящий</div><div style="text-align:center; font-size:1rem; margin:0.5rem 0;">СЛУЖБА ДОСТАВКИ</div><div style="background:rgba(255,255,255,0.1); border-radius:1rem; padding:0.6rem;">— Добрый день! Курьерская служба «Маркетплейс». Ваш заказ NM4567839 уже у курьера! Готовы принять сегодня?</div><div style="background:rgba(139,92,246,0.2); border-radius:1rem; padding:0.6rem; margin-left:1rem;">Да, всё верно! Отлично! А когда примерно ждать?</div><div style="text-align:right;">ДАЛЕЕ →</div></div></div><div style="padding: 0 1.2rem 1rem;"><button class="btn-violet" id="nextCallBtn">Ответить →</button></div>`;
+            } else {
+              root.innerHTML = `<div class="violet-header"><div class="header-flex"><span class="logo-violet">📞 Входящий вызов</span><span class="badge-violet">${ch.id}/5</span></div></div><div class="scroll-violet"><div class="phone-violet" style="background: linear-gradient(145deg, #2e1065, #4c1d95); border-radius: 32px; padding: 1.2rem; margin: 0.8rem 0; color: white;"><div style="text-align:center;">входящий</div><div style="text-align:center; font-size:1rem; margin:0.5rem 0;">${ch.phoneDialogNoImg.caller}</div><div style="background:rgba(255,255,255,0.1); border-radius:1rem; padding:0.6rem;">${ch.phoneDialogNoImg.scammerMsg}</div><div style="background:rgba(139,92,246,0.2); border-radius:1rem; padding:0.6rem; margin-left:1rem;">${ch.phoneDialogNoImg.victimMsg}</div><div style="text-align:right;">ДАЛЕЕ →</div></div></div><div style="padding: 0 1.2rem 1rem;"><button class="btn-violet" id="nextCallBtn">Ответить →</button></div>`;
+            }
+            document.getElementById('nextCallBtn')?.addEventListener('click', () => { gameStep = 'question'; render(); });
+            return;
+          }
+
+          if (gameStep === 'question') {
+            root.innerHTML = `<div class="violet-header"><div class="header-flex"><span class="logo-violet">🤔 Твой выбор</span><span class="badge-violet">Вопрос</span></div></div><div class="scroll-violet"><div class="card-violet" style="background:#faf5ff; margin-bottom:0.8rem;"><p style="font-weight:600;">${ch.question}</p></div>${ch.options.map(opt => `<div class="option-violet ${selectedAnswer === opt.id ? 'selected' : ''}" data-opt="${opt.id}"><div class="option-letter-violet">${opt.id}</div><span>${opt.text}</span></div>`).join('')}</div><div style="padding: 0 1.2rem 1rem;"><button class="btn-violet" id="confirmBtn" ${!selectedAnswer ? 'style="opacity:0.6;"' : ''}>Подтвердить</button></div>`;
+            document.querySelectorAll('.option-violet').forEach(el => { el.addEventListener('click', () => { selectedAnswer = el.dataset.opt; render(); }); });
+            document.getElementById('confirmBtn')?.addEventListener('click', () => { if (!selectedAnswer) return; const isCorrect = (selectedAnswer === ch.correct); if (isCorrect && !completedChapters.includes(ch.id)) { saveComplete(ch.id); burstConfetti(); } gameStep = 'result'; render(); });
+            return;
+          }
+
+          if (gameStep === 'result') {
+            const isWin = (selectedAnswer === ch.correct);
+            const correctOpt = ch.options.find(o => o.id === ch.correct);
+            root.innerHTML = `<div class="violet-header"><div class="header-flex"><span class="logo-violet">${isWin ? '🏆 ПОБЕДА' : '🔄 АНАЛИЗ'}</span><span class="badge-violet">Результат</span></div></div><div class="scroll-violet text-center"><div style="font-size:2.8rem;">${isWin ? '🏆✨' : '🔄💡'}</div><h2 style="color: ${isWin ? '#8b5cf6' : '#7c3aed'};">${isWin ? 'Совершенно верно!' : 'Почти получилось'}</h2><div class="card-violet" style="margin:1rem 0;"><p>${ch.explanation}</p><div class="flex-between" style="margin-top:0.6rem; background:#f3e8ff; border-radius:1rem; padding:0.5rem;"><div class="option-letter-violet" style="width:28px;height:28px;">${ch.correct}</div><span style="font-weight:500;">${correctOpt.text}</span></div></div></div><div class="btn-group" style="padding: 0 1.2rem 1rem;"><button class="btn-violet" id="backBtn">◀ К списку</button>${ch.id < 5 ? '<button class="btn-violet" id="nextBtn">▶ Следующая глава</button>' : ''}</div>`;
+            document.getElementById('backBtn')?.addEventListener('click', () => { currentScreen = 'chapters'; render(); });
+            if (ch.id < 5) document.getElementById('nextBtn')?.addEventListener('click', () => { activeChapter = chapters.find(c => c.id === ch.id + 1); gameStep = 'story'; selectedAnswer = null; slideIndex = 0; render(); });
+            return;
+          }
+        }
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
